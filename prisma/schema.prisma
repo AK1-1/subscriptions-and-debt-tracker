@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum SubscriptionCategory {
+  STREAMING
+  SOFTWARE
+  CLOUD
+  TELECOM
+  INSURANCE
+  FITNESS
+  NEWS
+  FINANCE
+  GAMING
+  EDUCATION
+  OTHER
+}
+
+enum BillingCycle {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  HALF_YEARLY
+  YEARLY
+  CUSTOM
+}
+
+enum Currency {
+  INR
+  USD
+  EUR
+  GBP
+  AED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  TRIAL
+}
+
+enum PaymentMethodType {
+  CREDIT_CARD
+  DEBIT_CARD
+  UPI
+  BANK_TRANSFER
+  WALLET
+  AUTO_DEBIT
+  CASH
+  OTHER
+}
+
+enum LoanType {
+  HOME_LOAN
+  CAR_LOAN
+  PERSONAL_LOAN
+  EDUCATION_LOAN
+  GOLD_LOAN
+  BUSINESS_LOAN
+  OTHER
+}
+
+enum InterestType {
+  FIXED
+  FLOATING
+  REDUCING_BALANCE
+}
+
+enum ReferenceType {
+  SUBSCRIPTION
+  LOAN
+  CREDIT_CARD
+}
+
+enum PaymentStatus {
+  PAID
+  MISSED
+  PARTIAL
+  UPCOMING
+}
+
+enum ReminderType {
+  EMAIL
+  WHATSAPP
+  IN_APP
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  DISMISSED
+}
+
+// ============================================================
+// MODELS
+// ============================================================
+
+model Subscription {
+  id               String               @id @default(cuid())
+  name             String
+  category         SubscriptionCategory
+  amount           Decimal              @db.Decimal(12, 2)
+  currency         Currency             @default(INR)
+  billingCycle     BillingCycle         @map("billing_cycle")
+  customCycleDays  Int?                 @map("custom_cycle_days")
+  nextDueDate      DateTime             @map("next_due_date") @db.Date
+  autoRenew        Boolean              @default(true) @map("auto_renew")
+  paymentMethod    PaymentMethodType?   @map("payment_method")
+  status           SubscriptionStatus   @default(ACTIVE)
+  trialEndDate     DateTime?            @map("trial_end_date") @db.Date
+  notes            String?
+  logoUrl          String?              @map("logo_url")
+  remindBeforeDays Int                  @default(3) @map("remind_before_days")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  @@index([nextDueDate])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+model Loan {
+  id                 String            @id @default(cuid())
+  name               String
+  type               LoanType
+  lender             String
+  principalAmount    Decimal           @map("principal_amount") @db.Decimal(14, 2)
+  outstandingBalance Decimal           @map("outstanding_balance") @db.Decimal(14, 2)
+  interestRate       Decimal           @map("interest_rate") @db.Decimal(5, 2)
+  interestType       InterestType      @map("interest_type")
+  emiAmount          Decimal           @map("emi_amount") @db.Decimal(12, 2)
+  tenureMonths       Int               @map("tenure_months")
+  monthsRemaining    Int               @map("months_remaining")
+  emiDueDate         Int               @map("emi_due_date")
+  nextDueDate        DateTime          @map("next_due_date") @db.Date
+  currency           Currency          @default(INR)
+  paymentMethod      PaymentMethodType? @map("payment_method")
+  autoDebit          Boolean           @default(false) @map("auto_debit")
+  prepaymentAllowed  Boolean           @default(true) @map("prepayment_allowed")
+  notes              String?
+  remindBeforeDays   Int               @default(3) @map("remind_before_days")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  @@index([nextDueDate])
+  @@map("loans")
+}
+
+model CreditCard {
+  id                  String   @id @default(cuid())
+  cardName            String   @map("card_name")
+  issuer              String
+  cardLastFour        String   @map("card_last_four") @db.VarChar(4)
+  creditLimit         Decimal  @map("credit_limit") @db.Decimal(12, 2)
+  currentOutstanding  Decimal  @default(0) @map("current_outstanding") @db.Decimal(12, 2)
+  minimumDue          Decimal  @default(0) @map("minimum_due") @db.Decimal(12, 2)
+  statementDate       Int      @map("statement_date")
+  dueDate             Int      @map("due_date")
+  nextDueDate         DateTime @map("next_due_date") @db.Date
+  billingCycleStart   DateTime? @map("billing_cycle_start") @db.Date
+  billingCycleEnd     DateTime? @map("billing_cycle_end") @db.Date
+  interestRateApr     Decimal  @map("interest_rate_apr") @db.Decimal(5, 2)
+  currency            Currency @default(INR)
+  rewardPointsBalance Int      @default(0) @map("reward_points_balance")
+  annualFee           Decimal  @default(0) @map("annual_fee") @db.Decimal(10, 2)
+  annualFeeDueDate    DateTime? @map("annual_fee_due_date") @db.Date
+  notes               String?
+  remindBeforeDays    Int      @default(5) @map("remind_before_days")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@index([nextDueDate])
+  @@map("credit_cards")
+}
+
+model PaymentHistory {
+  id            String            @id @default(cuid())
+  referenceType ReferenceType     @map("reference_type")
+  referenceId   String            @map("reference_id")
+  amountPaid    Decimal           @map("amount_paid") @db.Decimal(12, 2)
+  currency      Currency          @default(INR)
+  paidDate      DateTime          @map("paid_date") @db.Date
+  paymentMethod PaymentMethodType? @map("payment_method")
+  status        PaymentStatus     @default(PAID)
+  lateFee       Decimal           @default(0) @map("late_fee") @db.Decimal(10, 2)
+  notes         String?
+  createdAt     DateTime          @default(now()) @map("created_at")
+
+  @@index([referenceType, referenceId])
+  @@index([paidDate])
+  @@map("payment_history")
+}
+
+model Reminder {
+  id            String         @id @default(cuid())
+  referenceType ReferenceType  @map("reference_type")
+  referenceId   String         @map("reference_id")
+  reminderDate  DateTime       @map("reminder_date") @db.Date
+  reminderType  ReminderType   @map("reminder_type") @default(IN_APP)
+  status        ReminderStatus @default(PENDING)
+  message       String?
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  @@index([referenceType, referenceId])
+  @@index([reminderDate, status])
+  @@map("reminders")
+}

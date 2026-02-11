@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinTracker — Personal Finance Dashboard
 
-## Getting Started
+A full-stack personal finance tracker for managing subscriptions, loans, credit cards, and EMI payments in one unified dashboard. Indian-first design with INR defaults, Indian bank issuers, and `en-IN` number formatting.
 
-First, run the development server:
+Built with [Claude Code](https://claude.ai/claude-code).
+
+<!-- Add a screenshot here: ![Dashboard](./docs/screenshot.png) -->
+
+## Features
+
+- **Dashboard** — Monthly outflow, active subscriptions, loan outstanding, credit utilization at a glance
+- **Subscriptions** — Track recurring payments with category filters, trial tracking, and billing cycle management
+- **Credit Cards** — Utilization progress bars, reward points, statement/due date tracking with Indian issuer presets
+- **Loans** — EMI tracking, repayment progress, auto-debit and prepayment flags
+- **EMI Calculator** — Calculate EMIs with a prepayment simulator that shows interest saved and time saved
+- **Analytics** — Category pie chart, outflow donut chart, and 12-month stacked bar projections (Recharts)
+- **Reminders** — Urgency-grouped payment reminders with WhatsApp click-to-send and email summaries
+- **Settings** — Dark/light/system theme, JSON data export/import, danger zone for data reset
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| Language | TypeScript |
+| Database | PostgreSQL 16 (Docker) |
+| ORM | Prisma 7 (ESM, pg adapter) |
+| UI | Tailwind CSS v4 + shadcn/ui |
+| Validation | Zod 4 |
+| Charts | Recharts 3 |
+| Dates | date-fns 4 |
+| Email | Nodemailer |
+| Theme | next-themes |
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js ≥ 18
+- Docker Desktop (for PostgreSQL)
+- Git
+
+### Setup
 
 ```bash
+# Clone the repo
+git clone https://github.com/YOUR_USERNAME/subscriptions-and-debt-tracker.git
+cd subscriptions-and-debt-tracker
+
+# Install dependencies
+npm install
+
+# Start PostgreSQL
+docker compose up -d
+
+# Set up environment
+cp .env.example .env
+# Edit .env with your database credentials (match docker-compose.yml)
+
+# Generate Prisma client and push schema
+npx prisma generate
+npx prisma db push
+
+# Seed the database
+npx prisma db seed
+
+# Start dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── actions/          # Server actions (CRUD mutations)
+├── app/
+│   ├── api/          # REST route handlers (reads)
+│   ├── analytics/    # Analytics page
+│   ├── credit-cards/ # Credit cards page
+│   ├── loans/        # Loans + EMI calculator
+│   ├── reminders/    # Reminders page
+│   ├── settings/     # Settings page
+│   └── subscriptions/# Subscriptions page
+├── components/       # React components + shadcn/ui
+├── lib/              # Prisma client, utils, validators, constants
+└── generated/prisma/ # Auto-generated Prisma client (gitignored)
 
-## Learn More
+prisma/
+├── schema.prisma     # 5 models, 12 enums
+└── seed.ts           # Sample data
 
-To learn more about Next.js, take a look at the following resources:
+.agent/workflows/
+└── rebuild-fintracker.md  # Full rebuild blueprint (see below)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Rebuild Blueprint
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The entire app is documented as a **7-phase rebuild blueprint** in [`.agent/workflows/rebuild-fintracker.md`](.agent/workflows/rebuild-fintracker.md). This single file contains everything needed to recreate the app from an empty directory — database schema, components, pages, design principles, and file structure.
 
-## Deploy on Vercel
+Use it to:
+- Learn full-stack development by building a real project
+- Study production-grade Next.js + Prisma architecture
+- Let an AI coding agent rebuild the entire app from scratch
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)
